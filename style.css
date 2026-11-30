@@ -1,0 +1,289 @@
+
+/* =========================
+   ECOPOTS - CALCULADORA
+   ========================= */
+
+:root {
+    --verde-oscuro: #123c2b;
+    --verde-principal: #176b45;
+    --verde-claro: #dff3e5;
+    --verde-suave: #f1f8f3;
+    --blanco: #ffffff;
+    --gris: #64748b;
+    --borde: #d8e5dc;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(
+        135deg,
+        #e5f3e9,
+        #f8fcf9,
+        #d8ecdf
+    );
+    color: var(--verde-oscuro);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+.contenedor {
+    width: 100%;
+    max-width: 520px;
+}
+
+/* ENCABEZADO */
+
+.encabezado {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.logo {
+    display: inline-block;
+    background: var(--verde-oscuro);
+    color: var(--blanco);
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    padding: 12px 28px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+.subtitulo {
+    color: var(--verde-principal);
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.encabezado h1 {
+    font-size: 32px;
+    margin-bottom: 12px;
+    color: var(--verde-oscuro);
+}
+
+.descripcion {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--gris);
+}
+
+/* TARJETA */
+
+.tarjeta {
+    background: var(--blanco);
+    padding: 32px;
+    border-radius: 22px;
+    box-shadow: 0 15px 40px rgba(18, 60, 43, 0.10);
+    border: 1px solid rgba(23, 107, 69, 0.10);
+}
+
+/* FORMULARIO */
+
+.campo {
+    margin-bottom: 22px;
+}
+
+.campo label {
+    display: block;
+    font-weight: bold;
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: var(--verde-oscuro);
+}
+
+.campo input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    font-size: 16px;
+    background: var(--verde-suave);
+    color: var(--verde-oscuro);
+    outline: none;
+    transition: 0.3s;
+}
+
+.campo input:focus {
+    border-color: var(--verde-principal);
+    box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.12);
+    background: var(--blanco);
+}
+
+.entrada-salario {
+    position: relative;
+}
+
+.entrada-salario span {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    transform: translateY(-50%);
+    font-weight: bold;
+    color: var(--verde-principal);
+    font-size: 17px;
+}
+
+.entrada-salario input {
+    padding-left: 38px;
+}
+
+/* BOTONES */
+
+.btn-calcular {
+    width: 100%;
+    padding: 16px;
+    background: var(--verde-oscuro);
+    color: var(--blanco);
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-calcular:hover {
+    background: var(--verde-principal);
+    transform: translateY(-2px);
+}
+
+.btn-limpiar {
+    width: 100%;
+    padding: 14px;
+    background: var(--verde-claro);
+    color: var(--verde-oscuro);
+    border: none;
+    border-radius: 12px;
+    font-weight: bold;
+    margin-top: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-limpiar:hover {
+    background: #c5e7d0;
+}
+
+/* RESULTADOS */
+
+.resultado {
+    margin-top: 28px;
+    padding: 24px;
+    background: var(--verde-suave);
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+    animation: aparecer 0.4s ease;
+}
+
+.resultado-titulo {
+    text-align: center;
+    color: var(--verde-principal);
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.resultado h2 {
+    text-align: center;
+    font-size: 36px;
+    color: var(--verde-oscuro);
+    margin: 15px 0 25px;
+}
+
+.detalle {
+    border-top: 1px solid var(--borde);
+    padding-top: 15px;
+}
+
+.detalle-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--borde);
+    font-size: 14px;
+}
+
+.detalle-item span {
+    color: var(--gris);
+}
+
+.detalle-item strong {
+    color: var(--verde-oscuro);
+    text-align: right;
+}
+
+.nota {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--gris);
+    margin-top: 18px;
+    text-align: center;
+}
+
+/* OCULTAR RESULTADO */
+
+.oculto {
+    display: none;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    margin-top: 25px;
+    color: var(--gris);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* ANIMACION */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .tarjeta {
+        padding: 22px;
+    }
+
+    .encabezado h1 {
+        font-size: 27px;
+    }
+
+    .resultado h2 {
+        font-size: 30px;
+    }
+
+    .detalle-item {
+        font-size: 13px;
+    }
+}
