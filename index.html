@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Aguinaldos | ECOPOTS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="contenedor">
+        <header class="encabezado">
+            <div class="logo">ECOPOTS</div>
+            <p class="subtitulo">Calculadora de aguinaldos</p>
+            <h1>Calculá tu aguinaldo</h1>
+            <p class="descripcion">
+                Cálculo basado en el Código de Trabajo
+                de El Salvador.
+            </p>
+        </header>
+
+        <section class="tarjeta">
+            <form id="formularioAguinaldo">
+
+                <div class="campo">
+                    <label for="fechaIngreso">
+                        Ingrese fecha de contratación:
+                    </label>
+                    <input
+                        type="date"
+                        id="fechaIngreso"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="salario">
+                        Ingrese salario mensual:
+                    </label>
+                    <div class="entrada-salario">
+                        <span>$</span>
+                        <input
+                            type="number"
+                            id="salario"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="0.00"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-calcular">
+                    Calcular aguinaldo
+                </button>
+
+                <button
+                    type="button"
+                    class="btn-limpiar"
+                    id="btnLimpiar"
+                >
+                    Limpiar datos
+                </button>
+
+            </form>
+
+            <section id="resultado" class="resultado oculto">
+                <div class="resultado-titulo">
+                    <span>Tu aguinaldo estimado</span>
+                </div>
+
+                <h2 id="montoAguinaldo">$0.00</h2>
+
+                <div class="detalle">
+                    <div class="detalle-item">
+                        <span>Antigüedad</span>
+                        <strong id="antiguedad"></strong>
+                    </div>
+
+                    <div class="detalle-item">
+                        <span>Días de aguinaldo</span>
+                        <strong id="diasAguinaldo"></strong>
+                    </div>
+
+                    <div class="detalle-item">
+                        <span>Salario diario</span>
+                        <strong id="salarioDiario"></strong>
+                    </div>
+
+                    <div class="detalle-item">
+                        <span>Fecha de referencia</span>
+                        <strong id="fechaReferencia"></strong>
+                    </div>
+                </div>
+
+                <p class="nota">
+                    Este resultado es una estimación del aguinaldo
+                    mínimo legal según los datos ingresados.
+                </p>
+            </section>
+
+        </section>
+
+        <footer>
+            <p>
+                ECOPOTS &copy; <span id="anio"></span>
+            </p>
+            <p>
+                Calculadora de aguinaldo de El Salvador
+            </p>
+        </footer>
+    </main>
+
+    <script>
+        const formulario = document.getElementById("formularioAguinaldo");
+        const resultado = document.getElementById("resultado");
+        const btnLimpiar = document.getElementById("btnLimpiar");
+
+        const fechaIngresoInput = document.getElementById("fechaIngreso");
+        const salarioInput = document.getElementById("salario");
+
+        // Fecha de referencia legal para antigüedad:
+        // 12 de diciembre del año actual.
+        function obtenerFechaReferencia() {
+            const hoy = new Date();
+            return new Date(hoy.getFullYear(), 11, 12);
+        }
+
+        // Crear fecha local para evitar desfases por zona horaria.
+        function crearFechaLocal(valor) {
+            const [anio, mes, dia] = valor.split("-").map(Number);
+            return new Date(anio, mes - 1, dia);
+        }
+
+        // Diferencia de días entre fechas.
+        function diferenciaDias(fechaInicio, fechaFin) {
+            const inicioUTC = Date.UTC(
+                fechaInicio.getFullYear(),
+                fechaInicio.getMonth(),
+                fechaInicio.getDate()
+            );
+
+            const finUTC = Date.UTC(
+                fechaFin.getFullYear(),
+                fechaFin.getMonth(),
+                fechaFin.getDate()
+            );
+
+            return Math.floor((finUTC - inicioUTC) / 86400000);
+        }
+
+        // Calcula antigüedad completa en años.
+        function calcularAnios(fechaIngreso, fechaReferencia) {
+            let anios = fechaReferencia.getFullYear() - fechaIngreso.getFullYear();
+
+            const aniversario = new Date(
+                fechaReferencia.getFullYear(),
+                fechaIngreso.getMonth(),
+                fechaIngreso.getDate()
+            );
+
+            if (fechaReferencia < aniversario) {
+                anios--;
+            }
+
+            return anios;
+        }
+
+        formulario.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const fechaIngreso = crearFechaLocal(fechaIngresoInput.value);
+            const salario = parseFloat(salarioInput.value);
+            const fechaReferencia = obtenerFechaReferencia();
+
+            if (salario <= 0 || isNaN(salario)) {
+                alert("Ingrese un salario válido.");
+                return;
+            }
+
+            if (fechaIngreso > fechaReferencia) {
+                alert("La fecha de contratación no puede ser posterior al 12 de diciembre del año actual.");
+                return;
+            }
+
+            const anios = calcularAnios(fechaIngreso, fechaReferencia);
+            const salarioDiario = salario / 30;
+
+            let diasLegales;
+            let montoAguinaldo;
+            let textoAntiguedad;
+
+            // Escala legal de aguinaldo según antigüedad.
+            if (anios >= 10) {
+                diasLegales = 21;
+                textoAntiguedad = "10 años o más";
+            } else if (anios >= 3) {
+                diasLegales = 19;
+                textoAntiguedad = "3 a menos de 10 años";
+            } else if (anios >= 1) {
+                diasLegales = 15;
+                textoAntiguedad = "1 a menos de 3 años";
+            } else {
+                // Proporcional para trabajadores con menos de 1 año.
+                diasLegales = 15;
+                textoAntiguedad = "Menos de 1 año";
+
+                // Periodo proporcional: 12 de diciembre anterior
+                // al 12 de diciembre del año actual.
+                const periodoInicio = new Date(
+                    fechaReferencia.getFullYear() - 1,
+                    11,
+                    12
+                );
+
+                const inicioProporcional =
+                    fechaIngreso > periodoInicio
+                        ? fechaIngreso
+                        : periodoInicio;
+
+                const diasTrabajados = diferenciaDias(
+                    inicioProporcional,
+                    fechaReferencia
+                );
+
+                const diasPeriodo = diferenciaDias(
+                    periodoInicio,
+                    fechaReferencia
+                );
+
+                montoAguinaldo =
+                    salarioDiario * diasLegales *
+                    Math.max(0, diasTrabajados) / diasPeriodo;
+            }
+
+            // Aguinaldo completo para 1 año o más.
+            if (anios >= 1) {
+                montoAguinaldo = salarioDiario * diasLegales;
+            }
+
+            // Formato monetario.
+            const formatoDinero = new Intl.NumberFormat("es-SV", {
+                style: "currency",
+                currency: "USD"
+            });
+
+            const formatoFecha = new Intl.DateTimeFormat("es-SV", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+            });
+
+            document.getElementById("montoAguinaldo").textContent =
+                formatoDinero.format(montoAguinaldo);
+
+            document.getElementById("antiguedad").textContent =
+                textoAntiguedad;
+
+            document.getElementById("diasAguinaldo").textContent =
+                anios >= 1 ? diasLegales + " días" : "Proporcional";
+
+            document.getElementById("salarioDiario").textContent =
+                formatoDinero.format(salarioDiario);
+
+            document.getElementById("fechaReferencia").textContent =
+                formatoFecha.format(fechaReferencia);
+
+            resultado.classList.remove("oculto");
+        });
+
+        btnLimpiar.addEventListener("click", function() {
+            formulario.reset();
+            resultado.classList.add("oculto");
+        });
+
+        // Año dinámico del footer.
+        document.getElementById("anio").textContent =
+            new Date().getFullYear();
+
+        // Evita ingresar una fecha futura.
+        const hoy = new Date();
+        const fechaMaxima = new Date(hoy.getFullYear(), 11, 12);
+
+        const fechaMaximaTexto =
+            fechaMaxima.getFullYear() + "-" +
+            String(fechaMaxima.getMonth() + 1).padStart(2, "0") + "-" +
+            String(fechaMaxima.getDate()).padStart(2, "0");
+
+        fechaIngresoInput.max = fechaMaximaTexto;
+    </script>
+
+</body>
+</html>
